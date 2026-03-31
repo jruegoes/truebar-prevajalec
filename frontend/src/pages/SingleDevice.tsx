@@ -1,3 +1,4 @@
+import { apiUrl } from "../lib/api";
 import { useState, useEffect, useCallback } from "react";
 import { SonioxProvider, useRecording } from "@soniox/react";
 import { Link } from "react-router-dom";
@@ -9,7 +10,7 @@ import { getFlag } from "../lib/flags";
 import { languages } from "../lib/languages";
 
 async function getAPIKey() {
-  const res = await fetch("/api/tmp-key", { method: "POST" });
+  const res = await fetch(apiUrl("/api/tmp-key"), { method: "POST" });
   const { api_key } = await res.json();
   return api_key;
 }

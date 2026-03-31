@@ -1,3 +1,4 @@
+import { apiUrl } from "../lib/api";
 import { useState, useEffect, useRef } from "react";
 import { SonioxProvider, useRecording } from "@soniox/react";
 import ChatView from "./ChatView";
@@ -6,7 +7,7 @@ import { getFlag } from "../lib/flags";
 import { languages } from "../lib/languages";
 
 async function getAPIKey() {
-  const res = await fetch("/api/tmp-key", { method: "POST" });
+  const res = await fetch(apiUrl("/api/tmp-key"), { method: "POST" });
   const { api_key } = await res.json();
   return api_key;
 }
@@ -34,7 +35,7 @@ export default function RoomChat(props: RoomChatProps) {
   useEffect(() => {
     const interval = setInterval(async () => {
       try {
-        const res = await fetch(`/api/room/${props.roomId}`);
+        const res = await fetch(apiUrl(`/api/room/${props.roomId}`));
         const data = await res.json();
         if (data.users) setLiveUsers(data.users);
       } catch {}
@@ -113,7 +114,7 @@ function RoomChatInner({ roomId, userId, myLanguage, knownLanguages, onStop, onL
 
         console.log(`[SEND] original: "${originalText}", translations:`, translations);
 
-        fetch(`/api/room/${roomId}`, {
+        fetch(apiUrl(`/api/room/${roomId}`), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "message", userId, originalText, translations }),
@@ -145,7 +146,7 @@ function RoomChatInner({ roomId, userId, myLanguage, knownLanguages, onStop, onL
         ...prev,
         [userId]: { originalText: myPartialText, translations },
       }));
-      fetch(`/api/room/${roomId}`, {
+      fetch(apiUrl(`/api/room/${roomId}`), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "live", userId, originalText: myPartialText, translations }),
@@ -157,7 +158,7 @@ function RoomChatInner({ roomId, userId, myLanguage, knownLanguages, onStop, onL
   useEffect(() => {
     const interval = setInterval(async () => {
       try {
-        const res = await fetch(`/api/room/${roomId}`);
+        const res = await fetch(apiUrl(`/api/room/${roomId}`));
         const data = await res.json();
         if (data.users) setUsers(data.users);
         if (data.messages) setMessages(data.messages);
@@ -191,7 +192,7 @@ function RoomChatInner({ roomId, userId, myLanguage, knownLanguages, onStop, onL
   const toggleMute = () => { isPaused ? resume() : pause(); };
 
   const handleLanguageChange = (lang: string) => {
-    fetch(`/api/room/${roomId}`, {
+    fetch(apiUrl(`/api/room/${roomId}`), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "update-language", userId, language: lang }),

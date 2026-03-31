@@ -1,3 +1,4 @@
+import { apiUrl } from "../lib/api";
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import RoomChat from "../components/RoomChat";
@@ -24,7 +25,7 @@ export default function RoomJoin() {
 
   const joinWithLanguage = async (lang: string) => {
     try {
-      const res = await fetch(`/api/room/${roomId}`, {
+      const res = await fetch(apiUrl(`/api/room/${roomId}`), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "join", language: lang }),
@@ -49,7 +50,7 @@ export default function RoomJoin() {
   useEffect(() => {
     const session = getSession();
     if (session && session.roomId === roomId && session.userId) {
-      fetch(`/api/room/${roomId}`, {
+      fetch(apiUrl(`/api/room/${roomId}`), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "rejoin", userId: session.userId, language: session.myLanguage }),
@@ -73,7 +74,7 @@ export default function RoomJoin() {
 
   const checkAutoJoin = async () => {
     try {
-      const res = await fetch(`/api/room/${roomId}`);
+      const res = await fetch(apiUrl(`/api/room/${roomId}`));
       const data = await res.json();
       if (data.error) { setError("Room not found"); setPhase("setup"); return; }
       if (data.joinerLanguage) {
@@ -98,7 +99,7 @@ export default function RoomJoin() {
     if (phase !== "lobby" || !roomId) return;
     const interval = setInterval(async () => {
       try {
-        const res = await fetch(`/api/room/${roomId}`);
+        const res = await fetch(apiUrl(`/api/room/${roomId}`));
         const data = await res.json();
         setUserCount(data.users?.length || 0);
         const langs = (data.users || []).map((u: { language: string }) => u.language);

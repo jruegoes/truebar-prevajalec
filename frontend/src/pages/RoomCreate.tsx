@@ -1,3 +1,4 @@
+import { apiUrl } from "../lib/api";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import QRCodeDisplay from "../components/QRCodeDisplay";
@@ -28,7 +29,7 @@ export default function RoomCreate() {
   useEffect(() => {
     const session = getSession();
     if (!session?.roomId || !session?.userId) { setPhase("setup"); return; }
-    fetch(`/api/room/${session.roomId}`, {
+    fetch(apiUrl(`/api/room/${session.roomId}`), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "rejoin", userId: session.userId, language: session.myLanguage }),
@@ -51,7 +52,7 @@ export default function RoomCreate() {
   const handleCreate = async () => {
     if (!myLanguage) return;
     try {
-      const res = await fetch("/api/room", {
+      const res = await fetch(apiUrl("/api/room"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ language: myLanguage, joinerLanguage: joinerLanguage || undefined }),
@@ -71,7 +72,7 @@ export default function RoomCreate() {
     if (!roomId || phase === "setup" || phase === "active") return;
     const interval = setInterval(async () => {
       try {
-        const res = await fetch(`/api/room/${roomId}`);
+        const res = await fetch(apiUrl(`/api/room/${roomId}`));
         const data = await res.json();
         setUserCount(data.users?.length || 0);
         const langs = (data.users || []).map((u: { language: string }) => u.language);
@@ -86,7 +87,7 @@ export default function RoomCreate() {
   const handleLeave = async () => {
     if (roomId && userId) {
       try {
-        await fetch(`/api/room/${roomId}`, {
+        await fetch(apiUrl(`/api/room/${roomId}`), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "delete", userId }),

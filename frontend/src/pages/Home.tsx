@@ -1,3 +1,4 @@
+import { apiUrl } from "../lib/api";
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getSession, clearSession, RoomSession } from "../lib/session";
@@ -23,7 +24,7 @@ export default function Home() {
     const s = getSession();
     if (!s) return;
     setSession(s);
-    fetch(`/api/room/${s.roomId}`)
+    fetch(apiUrl(`/api/room/${s.roomId}`))
       .then((r) => { setRoomExists(r.ok); if (!r.ok) clearSession(); })
       .catch(() => { setRoomExists(false); clearSession(); });
   }, []);
@@ -31,7 +32,7 @@ export default function Home() {
   const handleRejoin = async () => {
     if (!session) return;
     try {
-      const res = await fetch(`/api/room/${session.roomId}`, {
+      const res = await fetch(apiUrl(`/api/room/${session.roomId}`), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "rejoin", userId: session.userId, language: session.myLanguage }),
